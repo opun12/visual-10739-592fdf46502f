@@ -1,0 +1,23 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>峰谷记录本</title><style>:root{--ink:#173642;--bg:#e5f1f0;--accent:#a23516}*{box-sizing:border-box}body{max-width:980px;margin:4vh auto;padding:0 4vw;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}h1{font-size:clamp(25px,4vw,36px);margin:18px 0 8px}header,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{font-weight:bold;letter-spacing:1px;border-bottom:1px solid;padding-bottom:12px;font-size:13px}footer,nav{margin:16px 0}button,select{background:var(--ink);color:var(--bg);border:none;cursor:pointer;border-radius:10px;padding:10px 16px;font:inherit;font-weight:600}button:disabled{opacity:.42;cursor:default}input{min-width:0;accent-color:var(--accent);vertical-align:middle}svg,canvas{display:block;width:100%;border-radius:16px}button:focus-visible{outline:3px solid orange}button[aria-pressed=true]{background:var(--accent);color:var(--bg)}@media(max-width:620px){button,select{padding:10px 12px}body{font-size:14px}}
+body{max-width:890px}header{font-weight:750}h1{line-height:1.28}button,select{font-size:15px}p{margin:8px 0 16px}.box{padding:clamp(12px,3vw,26px);background:#ffffffa8;border-radius:20px;box-shadow:0 12px 30px #182a410b}summary{cursor:pointer}b{color:var(--accent)}#result{font-weight:700;font-size:clamp(17px,3vw,24px);margin:14px 0}#chart{margin:12px auto}label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}input[type=range]{width:100%;margin:12px 0;height:22px}.line{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0;border-bottom:1px solid #4562;flex-wrap:wrap}.bar{height:13px;width:100%;background:#6274821a;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}svg text{font:18px system-ui;fill:var(--ink)}svg [tabindex]:focus{outline:3px solid orange}#detail{font-size:15px}small{opacity:.83}nav button{flex-grow:1}code{white-space:normal}</style><header><span>谷仓市场 · 收市复盘</span><button id="restart">复位</button></header><h1>峰谷记录本</h1><p>用虚构的谷物收市价追踪一段时间内从历史高点向下的最大跌幅，标出峰日、谷日和首次恢复日。</p><main class="box"><nav><button id="wheat">青麦</button><button id="rice">白粟</button></nav><label>截至第 <output id="end"></output> 天<input id="s" aria-label="最后一天" type="range" min="1" max="8" value="8"></label><div id="result" aria-live="polite"></div><div id="chart"></div><div id="detail"></div></main><footer><small>离线模拟数据，点数不对应真实资产。只在已选时间窗内计算。</small></footer><script>const data=[
+  [
+    100,
+    120,
+    108,
+    90,
+    96,
+    120,
+    135,
+    108
+  ],
+  [
+    80,
+    90,
+    99,
+    110,
+    110,
+    88,
+    100,
+    110
+  ]
+];const $=s=>document.getElementById(s),txt=(id,s)=>$(id).textContent=s,out=(s)=>txt('result',s),html=s=>$('chart').innerHTML=s,bar=(n,m)=>'<div class="bar"><i style="width:'+Math.max(0,Math.min(100,n*100/Math.max(1,m)))+'%"></i></div>';function tabs(i){document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))}$('restart').onclick=()=>location.reload();let kind=0;function draw(){tabs(kind);const p=data[kind].slice(0,+$('s').value);txt('end',p.length);let h=0,a=0,b=0,worst=0;const loss=p.map((v,i)=>{if(v>p[h])h=i;const r=(p[h]-v)/p[h];if(r>worst){a=h;b=i;worst=r}return r});let j=p.findIndex((v,i)=>i>b&&v>=p[a]);out(worst?'最大跌幅 '+(worst*100).toFixed(1)+'% · 第 '+(a+1)+' → '+(b+1)+' 天':'最大跌幅 0.0% · 暂无回落');const X=i=>36+i*72,Y=v=>226-(v-70)*2.6;let path=p.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v)).join(' ');html('<svg viewBox="0 0 576 266" role="img" aria-label="逐日模拟收市价"><g stroke="#729b9650">'+[80,100,120,140].map(v=>'<path d="M22 '+Y(v)+'H554"/>').join('')+'</g><path fill="#72bfaf40" d="'+path+' V232 H36Z"/><path d="'+path+'" stroke="#126051" stroke-width="4" fill="none"/>'+p.map((v,i)=>'<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="7" fill="'+(worst&&i===b?'#ba4020':worst&&i===a?'#1554ac':'#126051')+'"/><text x="'+X(i)+'" y="'+(Y(v)-14)+'" text-anchor="middle">'+v+'</text><text x="'+X(i)+'" y="256" text-anchor="middle">'+(i+1)+'</text>').join('')+'</svg>');$('detail').innerHTML='<b>'+(!worst?'暂无恢复区间':j<0?'尚未恢复':'第 '+(j+1)+' 天恢复')+'</b>'+p.map((v,i)=>'<div class="line"><span>第 '+(i+1)+' 天</span><strong>'+v+' 点</strong><span>回落 '+(100*loss[i]).toFixed(1)+'%</span></div>').join('')}document.querySelectorAll('nav button').forEach((el,i)=>el.onclick=()=>{kind=i;draw()});$('s').oninput=draw;draw()</script></html>
